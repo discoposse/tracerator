@@ -1,34 +1,89 @@
-@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap");
+
+/*
+  Shared theme tokens.
+  Load this file before any other stylesheet.
+  One blue accent. Square corners. IBM Plex Sans for everything except code.
+*/
 
 :root {
-  --bg0: #f4f6f9;
-  --bg1: #e9edf2;
-  --line2: #e9edf2;
-  --line: #d5dee8;
+  --accent: #1f6fd1;
+  --accent-hover: #1f5faf;
   --ink: #201e1e;
-  --dark: #22314a;
-  --navy: #374967;
-  --mid: #4f6e92;
+  --text-secondary: #374967;
+  --text-placeholder: #4f6e92;
   --steel: #7594b2;
   --pale: #bdd6e7;
   --blue-l: #dce8f6;
-  --blue: #1f6fd1;
-  --blue-d: #1f5faf;
-  --gray: #9aa9bd;
-  --shadow: 0 4px 14px rgba(34, 49, 74, 0.08);
-  --radius: 8px;
+  --bg: #f4f6f9;
+  --layer: #ffffff;
+  --layer-accent: #e9edf2;
+  --layer-hover: #f4f6f9;
+  --border: #d5dee8;
+  --border-strong: #7594b2;
+  --border-inverse: #22314a;
+  --on-color: #ffffff;
+  --error: #da1e28;
+  --error-bg: #fff1f1;
+  --error-border: #ffd7d9;
+  --focus: var(--accent);
+  --radius: 0;
+  --header-height: 3rem;
+  --shell-max: 82rem;
+  --shell-pad-x: 2rem;
+  --shell-pad-y: 2rem;
   --font-sans: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
-  --cds-background: var(--bg0);
-  --cds-layer: #ffffff;
-  --cds-border-subtle: var(--line);
+
+  --series-1: var(--accent);
+  --series-2: var(--border-inverse);
+  --series-3: var(--text-placeholder);
+  --series-4: var(--steel);
+  --series-5: var(--text-secondary);
+
+  --cds-background: var(--bg);
+  --cds-layer: var(--layer);
+  --cds-layer-01: var(--layer);
+  --cds-layer-accent: var(--layer-accent);
+  --cds-layer-hover: var(--layer-hover);
+  --cds-field: var(--layer);
+  --cds-border-subtle: var(--border);
+  --cds-border-strong: var(--border-strong);
+  --cds-border-inverse: var(--border-inverse);
+  --cds-border-interactive: var(--accent);
   --cds-text-primary: var(--ink);
-  --cds-text-secondary: var(--navy);
-  --cds-link-primary: var(--blue);
-  --cds-link-primary-hover: var(--blue-d);
-  --cds-focus: var(--blue);
+  --cds-text-secondary: var(--text-secondary);
+  --cds-text-placeholder: var(--text-placeholder);
+  --cds-text-on-color: var(--on-color);
+  --cds-text-error: var(--error);
+  --cds-link-primary: var(--accent);
+  --cds-link-primary-hover: var(--accent-hover);
+  --cds-focus: var(--focus);
+  --cds-interactive: var(--accent);
+  --cds-button-primary: var(--accent);
+  --cds-button-primary-hover: var(--accent-hover);
+  --cds-support-error: var(--error);
+  --cds-icon-primary: var(--ink);
+
+  --bg0: var(--bg);
+  --bg1: var(--layer-accent);
+  --line2: var(--layer-accent);
+  --line: var(--border);
+  --dark: var(--border-inverse);
+  --navy: var(--text-secondary);
+  --mid: var(--text-placeholder);
+  --blue: var(--accent);
+  --blue-d: var(--accent-hover);
+  --gray: #9aa9bd;
+  --shadow: none;
   --tr-ink: var(--ink);
-  --tr-muted: var(--mid);
-  --tr-line: var(--line);
-  --tr-accent: var(--blue);
-  --tr-accent-ink: var(--blue-d);
+  --tr-muted: var(--text-placeholder);
+  --tr-line: var(--border);
+  --tr-surface: var(--layer);
+  --tr-surface-solid: var(--layer);
+  --tr-accent: var(--accent);
+  --tr-accent-ink: var(--accent-hover);
+  --tr-ok: var(--accent-hover);
+  --tr-warn: var(--text-placeholder);
+  --tr-err: var(--error);
+  --tr-pending: var(--steel);
 }

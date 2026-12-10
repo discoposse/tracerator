@@ -38,7 +38,8 @@ Do not commit `.env`, `artifacts/`, virtualenvs, or `node_modules/`.
 
 - Python: readable, PEP 8 where it helps.
 - `Mooncake/trace_gen/generator.py` stays free of heavy dependencies.
-- The UI is Flask plus static files in `site/`. There is no Streamlit app in the supported path.
+- The UI is Flask plus files in `site/`. Pages extend `site/templates/base.html`. There is no Streamlit app in the supported path.
+- New screens use the shared shell, tokens, and control styles in [docs/ui-guidelines.md](docs/ui-guidelines.md). Do not add a second menu or a second accent color.
 
 ## Trace data
 

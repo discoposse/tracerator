@@ -1,21 +1,4 @@
-:root {
-  --cds-background: #f4f6f9;
-  --cds-layer: #ffffff;
-  --cds-layer-accent: #e9edf2;
-  --cds-layer-hover: #f4f6f9;
-  --cds-field: #ffffff;
-  --cds-border-subtle: #d5dee8;
-  --cds-border-strong: #7594b2;
-  --cds-border-inverse: #22314a;
-  --cds-text-primary: #201e1e;
-  --cds-text-secondary: #374967;
-  --cds-text-placeholder: #4f6e92;
-  --cds-text-on-color: #ffffff;
-  --cds-link-primary: #1f6fd1;
-  --cds-link-primary-hover: #1f5faf;
-  --cds-focus: #1f6fd1;
-  --font-sans: "IBM Plex Sans", "Helvetica Neue", Arial, ui-sans-serif, sans-serif;
-}
+/* Tokens live in css/tokens.css. Load that file first. */
 
 * {
   box-sizing: border-box;
@@ -171,32 +154,7 @@ input[type="range"] {
   accent-color: var(--cds-link-primary) !important;
 }
 
-button,
-.carbon-button,
-a[id*="download"],
-a#download-link {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 40px;
-  border: 1px solid var(--cds-border-strong) !important;
-  background: var(--cds-layer) !important;
-  color: var(--cds-text-primary) !important;
-  padding: 10px 16px !important;
-  font-size: 14px !important;
-  font-weight: 500 !important;
-  line-height: 1.2;
-  text-decoration: none;
-  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
-}
-
-button:hover,
-.carbon-button:hover,
-a[id*="download"]:hover,
-a#download-link:hover {
-  border-color: var(--cds-border-inverse) !important;
-  background: var(--cds-layer-hover) !important;
-}
+/* Buttons are styled in css/shell.css. */
 
 button:disabled,
 .carbon-button:disabled {
@@ -204,20 +162,6 @@ button:disabled,
   opacity: 0.45;
 }
 
-.bg-slate-900,
-a#download-link,
-#export-report {
-  border-color: var(--cds-border-inverse) !important;
-  background: var(--cds-text-primary) !important;
-  color: var(--cds-text-on-color) !important;
-}
-
-.bg-slate-900:hover,
-a#download-link:hover,
-#export-report:hover {
-  background: #1f5faf !important;
-  color: var(--cds-text-on-color) !important;
-}
 
 .compare-table th,
 .compare-table td,
@@ -238,7 +182,7 @@ a#download-link:hover,
 .fill,
 .isl-track,
 .isl-fill {
-  border-radius: 2px;
+  border-radius: 0;
 }
 
 .track,
@@ -251,7 +195,7 @@ a#download-link:hover,
 }
 
 .isl-fill.obs {
-  background: var(--cds-link-primary, #0f62fe) !important;
+  background: var(--accent);
 }
 
 .manifest-list {

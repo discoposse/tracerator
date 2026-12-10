@@ -1,26 +1,11 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Study Summary · Tracerator</title>
-  <link rel="stylesheet" href="/css/tokens.css">
-  <link rel="stylesheet" href="/carbon.css">
+{% extends "base.html" %}
+{% block title %}Study Summary · Tracerator{% endblock %}
+{% block extra_css %}
   <link rel="stylesheet" href="/css/workspace.css">
-</head>
-<body class="workspace-body">
-  <div class="workspace-shell study-shell">
-    <nav class="workspace-nav">
-      <a class="nav-brand" href="/">Tracerator</a>
-      <div class="nav-links">
-        <a href="/traces">Traces</a>
-        <a href="/workflows">Workflows</a>
-        <a href="/">Runs</a>
-        <a href="/compare">Compare</a>
-        <a href="/study" class="active">Study</a>
-        <a href="https://github.com/discoposse/tracerator/tree/main/docs">Docs</a>
-      </div>
-    </nav>
+{% endblock %}
+{% block body_class %}workspace-body{% endblock %}
+{% block body %}
+<div class="workspace-shell study-shell">
 
     <header class="page-hero">
       <h1>Study Summary</h1>
@@ -189,9 +174,8 @@
           </div>
           <div id="study-source-warning" class="error-banner hidden" role="status"></div>
 
-          <div id="study-empty" class="empty-state">
-            <div style="font-weight:600;color:var(--tr-ink)">Loading study context…</div>
-            <div class="muted mt-2">Charts appear once run stats are ready.</div>
+          <div id="study-empty" class="loading-state">
+            Loading study context…
           </div>
 
           <div id="study-body" class="hidden">
@@ -199,7 +183,6 @@
 
             <div class="study-explore-block mt-4">
               <div class="study-sec-head">
-                <span class="sec-num">01</span>
                 <h2>Prefix anatomy</h2>
               </div>
               <p class="muted study-lede">Shared blocks vs unique tail — the reason a KV / prefix cache exists for this workload.</p>
@@ -209,7 +192,6 @@
 
             <div class="study-explore-block mt-4">
               <div class="study-sec-head">
-                <span class="sec-num">02</span>
                 <h2>ISL shape</h2>
               </div>
               <p class="muted study-lede">Input-length mass by bin — prefill pressure and long-context tail at a glance.</p>
@@ -218,7 +200,6 @@
 
             <div class="study-explore-block mt-4">
               <div class="study-sec-head">
-                <span class="sec-num">03</span>
                 <h2>Reuse heat — top shared sessions</h2>
               </div>
               <p class="muted study-lede">Each row is a shared prefix root; bar length is how many requests share it.</p>
@@ -282,5 +263,4 @@
     </div>
   </div>
   <script src="/js/study.js"></script>
-</body>
-</html>
+{% endblock %}

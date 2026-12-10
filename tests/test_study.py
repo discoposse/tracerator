@@ -101,7 +101,7 @@ class StudyModuleTests(unittest.TestCase):
 
         root = Path(__file__).resolve().parents[1]
         javascript = (root / "site" / "js" / "study.js").read_text(encoding="utf-8")
-        html = (root / "site" / "study.html").read_text(encoding="utf-8")
+        html = (root / "site" / "templates" / "study.html").read_text(encoding="utf-8")
         self.assertIn("function renderMarkdownTable(lines)", javascript)
         self.assertIn('class="study-report-table"', javascript)
         self.assertIn("function renderStudyReport(md, meta)", javascript)

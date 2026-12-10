@@ -1,26 +1,11 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Compare · Tracerator</title>
-  <link rel="stylesheet" href="/css/tokens.css">
-  <link rel="stylesheet" href="/carbon.css">
+{% extends "base.html" %}
+{% block title %}Compare · Tracerator{% endblock %}
+{% block extra_css %}
   <link rel="stylesheet" href="/css/workspace.css">
-</head>
-<body class="workspace-body">
-  <div class="workspace-shell">
-    <nav class="workspace-nav no-print">
-      <a class="nav-brand" href="/">Tracerator</a>
-      <div class="nav-links">
-        <a href="/traces">Traces</a>
-        <a href="/workflows">Workflows</a>
-        <a href="/">Runs</a>
-        <a href="/compare" class="active">Compare</a>
-        <a href="/study">Study</a>
-        <a href="https://github.com/discoposse/tracerator/tree/main/docs">Docs</a>
-      </div>
-    </nav>
+{% endblock %}
+{% block body_class %}workspace-body{% endblock %}
+{% block body %}
+<div class="workspace-shell">
 
     <header class="page-hero no-print">
       <h1>Compare</h1>
@@ -115,7 +100,7 @@
 
 <script>
     const ISL_BINS = ['<=1K', '1-2K', '2-4K', '4-8K', '8-16K', '16-32K', '32-64K', '64-128K', '>128K'];
-    const COLORS = ['#0f62fe', '#24a148', '#ff832b', '#8a3ffc', '#da1e28'];
+    const COLORS = ['#1f6fd1', '#22314a', '#4f6e92', '#7594b2', '#374967'];
     let traces = [];
 
     function esc(value) {
@@ -574,7 +559,7 @@
       const legend = legendItems.map(({ trace, x, y }) => {
         return `
           <rect x="${x}" y="${y}" width="10" height="10" fill="${trace.color}"/>
-          <text x="${x + 16}" y="${y + 9}" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11" font-weight="600" fill="#334155">${esc(trace.name)}</text>`;
+          <text x="${x + 16}" y="${y + 9}" font-family="IBM Plex Sans, Helvetica Neue, Arial, sans-serif" font-size="11" font-weight="600" fill="#334155">${esc(trace.name)}</text>`;
       }).join('');
 
       document.getElementById('vertical-chart').innerHTML = `
@@ -788,5 +773,4 @@
     loadStoredComparePayload();
     render();
   </script>
-</body>
-</html>
+{% endblock %}

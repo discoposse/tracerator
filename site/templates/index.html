@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Tracerator{% endblock %}
+{% block extra_css %}
+  <link rel="stylesheet" href="/css/workspace.css">
+{% endblock %}
+{% block body_class %}workspace-body{% endblock %}
+{% block body %}
+<div class="workspace-shell">
+
+    <header class="brand-hero">
+      <h1 class="wordmark">Tracerator</h1>
+      <p class="tagline">
+        Generate Mooncake-style workloads, validate with AIPerf, inspect arrivals and prefix reuse, then narrate what the replay showed.
+      </p>
+      <div class="cta-row">
+        <button type="button" class="btn" id="new-run-btn">New run</button>
+        <button type="button" class="btn btn-ghost" id="refresh-btn">Refresh</button>
+      </div>
+    </header>
+
+    <p class="section-label">Runs</p>
+    <div class="flex-row toolbar-row">
+      <input id="search-q" class="toolbar-field" type="search" placeholder="Search runs…">
+      <select id="status-filter" class="toolbar-field">
+        <option value="">All statuses</option>
+        <option value="draft">draft</option>
+        <option value="generated">generated</option>
+        <option value="validated">validated</option>
+        <option value="replayed">replayed</option>
+      </select>
+    </div>
+    <div id="run-list" class="run-list" aria-live="polite">
+      <div class="loading-state">Loading runs…</div>
+    </div>
+  </div>
+  <script src="/js/workspace.js"></script>
+{% endblock %}
