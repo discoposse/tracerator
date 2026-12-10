@@ -30,7 +30,7 @@ body.traces-body {
 .filters {
   display: flex;
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: 0;
   background: #fff;
   overflow: hidden;
   width: max-content;
@@ -54,8 +54,9 @@ body.traces-body {
 }
 
 .filters button.on {
-  background: var(--dark) !important;
-  color: #fff !important;
+  background: var(--layer) !important;
+  color: var(--ink) !important;
+  box-shadow: inset 0 -3px 0 0 var(--accent);
 }
 
 .trace-grid {
@@ -71,8 +72,8 @@ body.traces-body {
   min-height: 330px;
   background: #fff;
   border: 1px solid var(--line);
-  border-radius: 8px;
-  box-shadow: var(--shadow);
+  border-radius: 0;
+  box-shadow: none;
   color: inherit;
   text-decoration: none;
   transition: border-color 0.2s, box-shadow 0.2s;
@@ -81,7 +82,7 @@ body.traces-body {
 .trace-card:hover,
 .trace-card:focus-visible {
   border-color: var(--blue);
-  box-shadow: 0 0 0 1px var(--blue), var(--shadow);
+  box-shadow: none;
   outline: none;
 }
 
@@ -221,7 +222,7 @@ body.traces-body {
   font-weight: 600;
   font-size: 14px;
   padding: 10px 16px;
-  border-radius: 8px;
+  border-radius: 0;
   border: 1px solid var(--line);
   background: #fff;
   color: var(--navy);
@@ -246,8 +247,8 @@ body.traces-body {
 .panel {
   background: #fff;
   border: 1px solid var(--line);
-  border-radius: 8px;
-  box-shadow: var(--shadow);
+  border-radius: 0;
+  box-shadow: none;
 }
 
 .kpis .box {
@@ -360,7 +361,7 @@ body.traces-body {
 
 .flow .nd {
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: 0;
   background: #fff;
   padding: 8px 12px;
   font-size: 13px;
@@ -430,7 +431,7 @@ body.traces-body {
   color: var(--ink);
   padding: 9px 10px;
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: 0;
   background: #fff;
   min-height: 0;
 }
@@ -443,7 +444,7 @@ body.traces-body {
   font-weight: 600;
   padding: 10px 16px !important;
   min-height: 0 !important;
-  border-radius: 8px !important;
+  border-radius: 0;
 }
 
 .sim-placeholder {

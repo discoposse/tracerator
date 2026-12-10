@@ -1,30 +1,15 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Run · Tracerator</title>
-  <link rel="stylesheet" href="/css/tokens.css">
-  <link rel="stylesheet" href="/carbon.css">
+{% extends "base.html" %}
+{% block title %}Run · Tracerator{% endblock %}
+{% block extra_css %}
   <link rel="stylesheet" href="/css/workspace.css">
-</head>
-<body class="workspace-body">
-  <div class="workspace-shell">
-    <nav class="workspace-nav">
-      <a class="nav-brand" href="/">Tracerator</a>
-      <div class="nav-links">
-        <a href="/traces">Traces</a>
-        <a href="/workflows">Workflows</a>
-        <a href="/" class="active">Runs</a>
-        <a href="/compare">Compare</a>
-        <a href="/study">Study</a>
-        <a href="https://github.com/discoposse/tracerator/tree/main/docs">Docs</a>
-      </div>
-      <div class="nav-actions">
-        <button type="button" class="btn btn-ghost btn-sm" id="delete-run">Delete</button>
+{% endblock %}
+{% block body_class %}workspace-body{% endblock %}
+{% block header_actions %}
+<button type="button" class="btn btn-ghost btn-sm" id="delete-run">Delete</button>
         <a class="btn btn-sm" id="download-zip" href="#">Download zip</a>
-      </div>
-    </nav>
+{% endblock %}
+{% block body %}
+<div class="workspace-shell">
 
     <header class="run-header">
       <div>
@@ -412,5 +397,4 @@
   <script src="/js/trace_card.js"></script>
   <script src="/js/run.js"></script>
   <script type="module" src="/js/replay_scene.js"></script>
-</body>
-</html>
+{% endblock %}

@@ -202,8 +202,10 @@ function initializeCanvasFallback() {
     const nodes = state.mode === "logical"
       ? state.data.views.logical.nodes
       : state.data.views.physical.nodes;
-    context.lineWidth = 1;
-    context.strokeStyle = "#a6b0ba";
+    context.lineWidth = 1.4;
+    context.strokeStyle = "#1f6fd1";
+    context.setLineDash([6, 5]);
+    context.lineDashOffset = -((timeMs || 0) / 40);
     context.beginPath();
     if (state.mode === "physical") {
       const physical = nodes.map((node) => project(node.position));
@@ -220,18 +222,20 @@ function initializeCanvasFallback() {
       });
     }
     context.stroke();
+    context.setLineDash([]);
 
     nodes.forEach((node) => {
       const point = project(node.position);
-      context.fillStyle = node.kind === "memory" ? "#24a148"
-        : node.kind === "queue" ? "#f1c21b"
-          : node.kind === "prefix" ? "#0f62fe"
-            : "#525252";
-      context.fillRect(point[0] - 16, point[1] - 12, 32, 24);
-      context.fillStyle = "#0b1220";
-      context.font = "11px IBM Plex Sans";
+      context.fillStyle = "#ffffff";
+      context.strokeStyle = "#22314a";
+      context.lineWidth = 1;
+      context.fillRect(point[0] - 28, point[1] - 14, 56, 28);
+      context.strokeRect(point[0] - 28, point[1] - 14, 56, 28);
+      context.fillStyle = "#201e1e";
+      context.font = "12px IBM Plex Sans, Helvetica Neue, Arial, sans-serif";
       context.textAlign = "center";
-      context.fillText(node.label, point[0], point[1] + 30);
+      context.textBaseline = "middle";
+      context.fillText(node.label, point[0], point[1]);
     });
 
     (state.data.requests || []).forEach((request) => {
@@ -241,10 +245,9 @@ function initializeCanvasFallback() {
         ? logicalPoint(request, progress, nodePositions)
         : physicalPoint(request, progress);
       const point = project(point3d);
-      context.beginPath();
-      context.arc(point[0], point[1], 2.5 + request.hit_share * 2.5, 0, Math.PI * 2);
-      context.fillStyle = request.hit_share > 0.5 ? "#24a148" : "#0f62fe";
-      context.fill();
+      const size = 4 + request.hit_share * 3;
+      context.fillStyle = request.hit_share > 0.5 ? "#1f6fd1" : "#7594b2";
+      context.fillRect(point[0] - size / 2, point[1] - size / 2, size, size);
     });
   };
 
@@ -269,7 +272,6 @@ async function initializeThree() {
   renderer.outputColorSpace = THREE.SRGBColorSpace;
 
   const world = new THREE.Scene();
-  world.fog = new THREE.Fog(0xe9eef2, 14, 26);
   const camera = new THREE.PerspectiveCamera(46, 1, 0.1, 80);
   camera.position.set(0, 5.5, 13.5);
   const controls = new OrbitControls(camera, renderer.domElement);
@@ -291,6 +293,7 @@ async function initializeThree() {
   let particleGroup = new THREE.Group();
   let nodePositions = new Map();
   let particleMeshes = [];
+  let edgeMaterials = [];
   let cacheMesh = null;
   world.add(graphGroup);
   world.add(particleGroup);
@@ -311,14 +314,6 @@ async function initializeThree() {
     const sprite = new THREE.Sprite(material);
     sprite.scale.set(compact ? 1.5 : 2.8, compact ? 0.48 : 0.7, 1);
     return sprite;
-  }
-
-  function nodeColor(kind) {
-    if (kind === "memory") return 0x24a148;
-    if (kind === "queue") return 0xf1c21b;
-    if (kind === "compute") return 0x0f62fe;
-    if (kind === "prefix") return 0x4589ff;
-    return 0x525252;
   }
 
   function disposeGroup(group) {
@@ -343,6 +338,7 @@ async function initializeThree() {
     world.add(graphGroup);
     world.add(particleGroup);
     particleMeshes = [];
+    edgeMaterials = [];
     nodePositions = new Map();
     cacheMesh = null;
     if (!state.data) return;
@@ -352,19 +348,19 @@ async function initializeThree() {
     nodes.forEach((node) => {
       nodePositions.set(node.id, node.position);
       const scale = node.kind === "prefix"
-        ? 0.55 + Math.min(0.7, Math.sqrt(Number(node.request_count || 1)) / 20)
-        : 0.8;
-      const geometry = node.kind === "prefix"
-        ? new THREE.SphereGeometry(scale, 24, 16)
-        : new THREE.BoxGeometry(1.35, 0.85, 0.85);
+        ? 0.7 + Math.min(0.55, Math.sqrt(Number(node.request_count || 1)) / 24)
+        : 1;
+      const geometry = new THREE.BoxGeometry(1.35 * scale, 0.78, 0.72);
       const material = new THREE.MeshStandardMaterial({
-        color: nodeColor(node.kind),
-        roughness: 0.58,
-        metalness: node.kind === "memory" ? 0.18 : 0.05,
-        transparent: node.kind === "prefix",
-        opacity: node.kind === "prefix" ? 0.86 : 1,
+        color: 0xffffff,
+        roughness: 1,
+        metalness: 0,
       });
       const mesh = new THREE.Mesh(geometry, material);
+      mesh.add(new THREE.LineSegments(
+        new THREE.EdgesGeometry(geometry),
+        new THREE.LineBasicMaterial({ color: 0x1f6fd1 }),
+      ));
       mesh.position.fromArray(node.position);
       mesh.userData.nodeId = node.id;
       graphGroup.add(mesh);
@@ -391,10 +387,14 @@ async function initializeThree() {
         new THREE.Vector3(...from),
         new THREE.Vector3(...to),
       ]);
-      const line = new THREE.Line(
-        geometry,
-        new THREE.LineBasicMaterial({ color: 0x9aa6b1, transparent: true, opacity: 0.7 }),
-      );
+      const lineMaterial = new THREE.LineDashedMaterial({
+        color: 0x1f6fd1,
+        dashSize: 0.16,
+        gapSize: 0.1,
+      });
+      const line = new THREE.Line(geometry, lineMaterial);
+      line.computeLineDistances();
+      edgeMaterials.push(lineMaterial);
       graphGroup.add(line);
     });
 
@@ -402,12 +402,12 @@ async function initializeThree() {
     requests.forEach((request) => {
       const radius = 0.07 + Math.min(0.09, Math.log2(Math.max(2, request.input_tokens)) / 110);
       const mesh = new THREE.Mesh(
-        new THREE.SphereGeometry(radius, 10, 8),
+        new THREE.BoxGeometry(radius * 2, radius * 2, radius * 2),
         new THREE.MeshStandardMaterial({
-          color: request.hit_share > 0.5 ? 0x24a148 : 0x0f62fe,
-          emissive: request.hit_share > 0.5 ? 0x0f4c24 : 0x002d6f,
-          emissiveIntensity: 0.7,
-          roughness: 0.25,
+          color: request.hit_share > 0.5 ? 0x1f6fd1 : 0x7594b2,
+          emissive: request.hit_share > 0.5 ? 0x1f5faf : 0x374967,
+          emissiveIntensity: 0.35,
+          roughness: 0.6,
         }),
       );
       mesh.visible = false;
@@ -442,9 +442,12 @@ async function initializeThree() {
       if (cacheMesh && frame) {
         const pressure = clamp(Number(frame.cache_pressure || 0), 0, 1);
         cacheMesh.scale.y = 0.72 + pressure * 0.7;
-        cacheMesh.material.emissive = new THREE.Color(0x0f4c24);
-        cacheMesh.material.emissiveIntensity = 0.12 + pressure * 0.65;
+        cacheMesh.material.emissive = new THREE.Color(0x1f6fd1);
+        cacheMesh.material.emissiveIntensity = 0.08 + pressure * 0.4;
       }
+      edgeMaterials.forEach((material) => {
+        material.dashOffset = -((timeMs || 0) / 700);
+      });
     }
     controls.update();
     renderer.render(world, camera);

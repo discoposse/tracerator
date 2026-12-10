@@ -33,6 +33,7 @@ Facts for lookup.
 - [Environment variables](reference/environment-variables.md)
 - [HTTP API](reference/http-api.md)
 - [UI pages](TRACE_UI.md)
+- [UI shell and tokens](ui-guidelines.md)
 - [CoffeeBench as a source](COFFEEBENCH_EVALUATION.md)
 
 ## Explanation

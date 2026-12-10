@@ -53,13 +53,13 @@
     const params = new URLSearchParams();
     if (searchEl.value.trim()) params.set("q", searchEl.value.trim());
     if (statusEl.value) params.set("status", statusEl.value);
-    listEl.innerHTML = '<div class="empty-state muted">Loading runs…</div>';
+    listEl.innerHTML = '<div class="loading-state">Loading runs…</div>';
     try {
       const resp = await fetch("/runs?" + params.toString());
       const data = await resp.json();
       renderRuns(data.runs || []);
     } catch (err) {
-      listEl.innerHTML = '<div class="empty-state">Failed to load runs: ' + escapeHtml(err.message) + '</div>';
+      listEl.innerHTML = '<div class="error-banner">Failed to load runs: ' + escapeHtml(err.message) + '</div>';
     }
   }
 

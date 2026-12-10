@@ -50,7 +50,10 @@
   document.addEventListener("DOMContentLoaded", function () {
     load().catch(function (error) {
       const grid = document.getElementById("trace-grid");
-      grid.textContent = error.message || String(error);
+      const message = String(error.message || error).replace(/[&<>]/g, function (ch) {
+        return {"&": "&amp;", "<": "&lt;", ">": "&gt;"}[ch];
+      });
+      grid.innerHTML = '<div class="error-banner">' + message + "</div>";
     });
   });
 }());

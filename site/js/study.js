@@ -235,7 +235,7 @@
     const runs = (data.runs || []).filter((r) => r.status && r.status !== "draft");
     const el = $("run-picker");
     if (!runs.length) {
-      el.innerHTML = '<p class="muted">No generated runs yet. Create one from Workspace.</p>';
+      el.innerHTML = '<p class="empty-state">No generated runs yet. Create one from Runs.</p>';
       updateActionState();
       return;
     }
@@ -349,7 +349,7 @@
   function renderIsl() {
     const el = $("isl-study-chart");
     const bins = ["<=1K", "1-2K", "2-4K", "4-8K", "8-16K", "16-32K", "32-64K", "64-128K", ">128K"];
-    const colors = ["#0f62fe", "#24a148", "#ff832b"];
+    const colors = ["#1f6fd1", "#22314a", "#4f6e92"];
     let html = "";
     bins.forEach((name) => {
       const maxShare = Math.max(0.001, ...studyRuns.map((run) => {
@@ -582,11 +582,9 @@
     if (slug === "workload-shape") content = renderEvidenceRows(section.lines, "study-evidence-grid");
     if (slug === "cache-tier-implication") content = renderEvidenceRows(section.lines, "study-evidence-grid");
     if (slug === "caveats") content = renderEvidenceRows(section.lines, "study-caveat-list");
-    const eyebrow = slug === "highlight" ? "Executive signal" : String(index + 1).padStart(2, "0");
     return (
       '<section class="study-report-section study-report-' + esc(slug) + '">' +
         '<div class="study-report-section-head">' +
-          '<span>' + eyebrow + "</span>" +
           "<h2>" + esc(title) + "</h2>" +
         "</div>" +
         '<div class="study-report-section-body">' + content + "</div>" +
@@ -601,8 +599,7 @@
     return (
       '<article class="study-report">' +
         '<header class="study-report-header">' +
-          '<div><p class="study-report-kicker">Tracerator workload brief</p>' +
-          '<h1>' + esc(sourceNames.length === 1 ? sourceNames[0] : "Comparative trace study") + "</h1></div>" +
+          "<div><h1>" + esc(sourceNames.length === 1 ? sourceNames[0] : "Comparative trace study") + "</h1></div>" +
           '<div class="study-report-byline"><span>' + esc(meta.provider || "AI analysis") + "</span>" +
           "<strong>" + esc(meta.model || "Study Summary") + "</strong></div>" +
         "</header>" +
@@ -707,7 +704,7 @@
     $("btn-summarize").disabled = true;
     if (status) status.textContent = "Writing…";
     $("summary-out").dataset.locked = "1";
-    $("summary-out").innerHTML = '<p class="muted">Loading context and writing study summary…</p>';
+    $("summary-out").innerHTML = '<p class="loading-state">Loading context and writing study summary…</p>';
     try {
       const ok = await ensureContext();
       if (!ok) throw new Error($("context-status").textContent || "Could not load study context");

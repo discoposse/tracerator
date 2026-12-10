@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Tracerator{% endblock %}</title>
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/carbon.css">
+  {% block extra_css %}{% endblock %}
+  <link rel="stylesheet" href="/css/shell.css">
+</head>
+<body class="app-body {% block body_class %}{% endblock %}">
+  <a class="skip-link" href="#main">Skip to content</a>
+  {% set nav = [
+    {"id": "traces", "href": "/traces", "label": "Traces"},
+    {"id": "workflows", "href": "/workflows", "label": "Workflows"},
+    {"id": "runs", "href": "/", "label": "Runs"},
+    {"id": "compare", "href": "/compare", "label": "Compare"},
+    {"id": "study", "href": "/study", "label": "Study"},
+    {"id": "docs", "href": "https://github.com/discoposse/tracerator/tree/main/docs", "label": "Docs", "external": true}
+  ] %}
+  <header class="cds--header no-print" aria-label="Tracerator">
+    <button type="button" class="cds--header__menu-trigger" aria-controls="app-header-nav" aria-expanded="false" aria-label="Open menu">
+      <span class="cds--header__menu-toggle__icon" aria-hidden="true"></span>
+    </button>
+    <a class="cds--header__name" href="/">
+      <span class="cds--header__name--prefix">Tracerator</span>
+    </a>
+    <nav class="cds--header__nav" id="app-header-nav" aria-label="Primary">
+      <ul class="cds--header__menu-bar">
+        {% for item in nav %}
+        <li>
+          <a class="cds--header__menu-item{% if item.id == active %} cds--header__menu-item--current{% endif %}"
+             href="{{ item.href }}"
+             {% if item.id == active %}aria-current="page"{% endif %}
+             {% if item.external %}target="_blank" rel="noreferrer"{% endif %}>{{ item.label }}</a>
+        </li>
+        {% endfor %}
+      </ul>
+    </nav>
+    <div class="cds--header__global">
+      {% block header_actions %}{% endblock %}
+    </div>
+  </header>
+  <div id="main">
+    {% block body %}{% endblock %}
+  </div>
+  <script src="/js/shell.js"></script>
+</body>
+</html>

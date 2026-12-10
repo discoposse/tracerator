@@ -163,7 +163,7 @@
     const payload = await cardsResponse.json();
     const card = (payload.cards || []).find(function (item) { return item.id === id; });
     if (!card) {
-      root.innerHTML = '<p class="empty-trace">This trace is not in the registry.</p>';
+      root.innerHTML = '<div class="empty-state">This trace is not in the registry.</div>';
       return;
     }
     document.title = (card.title || id) + " · Tracerator";
@@ -172,7 +172,10 @@
 
   document.addEventListener("DOMContentLoaded", function () {
     load().catch(function (error) {
-      document.getElementById("trace-root").textContent = error.message || String(error);
+      const message = String(error.message || error).replace(/[&<>]/g, function (ch) {
+        return {"&": "&amp;", "<": "&lt;", ">": "&gt;"}[ch];
+      });
+      document.getElementById("trace-root").innerHTML = '<div class="error-banner">' + message + "</div>";
     });
   });
 }());

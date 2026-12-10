@@ -11,7 +11,7 @@ from datetime import datetime
 from html import escape
 from io import BytesIO
 from pathlib import Path
-from flask import Flask, redirect, request, send_file, jsonify
+from flask import Flask, redirect, request, send_file, jsonify, render_template
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "Mooncake" / "trace_gen"))
 from generator import analyze_trace, generate_extended  # noqa: E402
@@ -63,7 +63,20 @@ from study import (  # noqa: E402
     summarize_study,
 )
 
-app = Flask(__name__, static_folder='site', static_url_path='')
+app = Flask(
+    __name__,
+    static_folder='site',
+    static_url_path='',
+    template_folder='site/templates',
+)
+# HTML is Jinja now. Keep reading templates from disk so a refresh picks up
+# shell edits in the bind-mounted dev container, same as the old static files.
+app.config["TEMPLATES_AUTO_RELOAD"] = True
+
+
+def render_page(template_name, active):
+    """Render a page inside the shared shell. `active` marks the current menu item."""
+    return render_template(template_name, active=active)
 storage.init_db()
 
 # Simple base stats for simulation (from real patterns, but small for demo)
@@ -815,16 +828,16 @@ def attach_kv_planning(reqs, manifest, params):
 
 @app.route('/')
 def serve_ui():
-    return app.send_static_file('index.html')
+    return render_page('index.html', 'runs')
 
 @app.route('/runs/<run_id>/view')
 @app.route('/run/<run_id>')
 def serve_run_ui(run_id):
-    return app.send_static_file('run.html')
+    return render_page('run.html', 'runs')
 
 @app.route('/compare')
 def serve_compare():
-    return app.send_static_file('compare.html')
+    return render_page('compare.html', 'compare')
 
 @app.route('/profiles')
 def serve_profiles():
@@ -833,12 +846,12 @@ def serve_profiles():
 
 @app.route('/traces')
 def serve_traces():
-    return app.send_static_file('traces.html')
+    return render_page('traces.html', 'traces')
 
 
 @app.route('/workflows')
 def serve_workflows():
-    return app.send_static_file('workflows.html')
+    return render_page('workflows.html', 'workflows')
 
 
 _TRACE_FILES = {
@@ -861,11 +874,11 @@ def download_trace_jsonl(trace_id):
 def serve_trace(trace_id):
     if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.:-]{0,80}", trace_id):
         return jsonify({"error": "unknown trace"}), 404
-    return app.send_static_file('trace.html')
+    return render_page('trace.html', 'traces')
 
 @app.route('/study')
 def serve_study():
-    return app.send_static_file('study.html')
+    return render_page('study.html', 'study')
 
 
 def _study_slices_for_run_ids(run_ids):

@@ -280,7 +280,7 @@
     el.innerHTML =
       '<svg class="chart-svg" viewBox="0 0 ' + w + " " + h + '" role="img" aria-label="Arrival concurrency">' +
       '<rect width="100%" height="100%" fill="#f7f9fb"/>' +
-      '<polyline fill="none" stroke="#0f62fe" stroke-width="2" points="' + coords + '"/>' +
+      '<polyline fill="none" stroke="#1f6fd1" stroke-width="2" points="' + coords + '"/>' +
       '<text x="' + pad + '" y="16" fill="#5c6b7a" font-size="11" font-family="IBM Plex Sans">Concurrency over trace time · max burst ' + timeline.max_burst + "</text>" +
       "</svg>";
     bursts.innerHTML = '<p class="section-label">Top bursts</p>' +
@@ -342,7 +342,7 @@
       const bw = Math.max(2, (lane.duration_ms / span) * (w - padL - 20));
       const y = 28 + i * rowH;
       return '<rect x="' + x + '" y="' + y + '" width="' + bw + '" height="' + (rowH - 1) + '" fill="' +
-        (lane.has_replay_latency ? "#0f62fe" : "#525252") + '" opacity="0.85"/>';
+        (lane.has_replay_latency ? "#1f6fd1" : "#525252") + '" opacity="0.85"/>';
     }).join("");
     el.innerHTML =
       '<svg class="chart-svg" viewBox="0 0 ' + w + " " + h + '">' +
@@ -415,7 +415,7 @@
         }).join(" ");
         chart.innerHTML = '<p class="section-label">Timeslice TTFT avg</p>' +
           '<svg class="chart-svg" viewBox="0 0 ' + w + " " + h + '">' +
-          '<polyline fill="none" stroke="#0f62fe" stroke-width="2" points="' + pts + '"/></svg>';
+          '<polyline fill="none" stroke="#1f6fd1" stroke-width="2" points="' + pts + '"/></svg>';
       }
     } else {
       chart.innerHTML = "";

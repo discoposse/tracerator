@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Traces · Tracerator{% endblock %}
+{% block extra_css %}
+  <link rel="stylesheet" href="/css/workspace.css">
+  <link rel="stylesheet" href="/css/traces.css">
+{% endblock %}
+{% block body_class %}workspace-body traces-body{% endblock %}
+{% block body %}
+<main class="traces-shell">
+    <h1>Which Workload Should You Replay?</h1>
+    <p class="lede">Every card is a real or seeded request trace with its arrival times, prompt and output lengths, and shared prefix blocks. Open one to see its full profile and run it through the simulator against your model and hardware.</p>
+    <div class="filters" id="trace-filters" role="tablist"></div>
+    <div class="trace-grid" id="trace-grid" aria-live="polite">
+      <p class="loading-state">Loading traces…</p>
+    </div>
+    <noscript>
+      <p>Enable JavaScript to browse Mooncake Conversation, Mooncake Tool and Agent, Mooncake Synthetic, and KV Reuse Stress.</p>
+    </noscript>
+  </main>
+  <script src="/js/charts.js"></script>
+  <script src="/js/trace_card.js"></script>
+  <script src="/js/traces.js"></script>
+{% endblock %}

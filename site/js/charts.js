@@ -45,7 +45,7 @@
       const x = index * (barWidth + gap);
       const y = height - barHeight;
       return '<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + barWidth.toFixed(1) +
-        '" height="' + barHeight.toFixed(1) + '" rx="1" fill="#1F6FD1"/>';
+        '" height="' + barHeight.toFixed(1) + '" rx="0" fill="#1F6FD1"/>';
     }).join("");
     return (
       '<svg width="100%" viewBox="0 0 150 56" preserveAspectRatio="none" role="img" aria-label="Input length">' +
@@ -122,7 +122,7 @@
       const x = pad.l + index * (barWidth + gap);
       const yPos = pad.t + plotH - barHeight;
       return '<rect x="' + x.toFixed(1) + '" y="' + yPos.toFixed(1) + '" width="' + barWidth.toFixed(1) +
-        '" height="' + barHeight.toFixed(1) + '" rx="2" fill="#1F6FD1"/>' +
+        '" height="' + barHeight.toFixed(1) + '" rx="0" fill="#1F6FD1"/>' +
         '<text x="' + (x + barWidth / 2).toFixed(1) + '" y="' + (height - 8) + '" text-anchor="middle" font-size="11" fill="#4F6E92" font-family="IBM Plex Sans, Helvetica Neue, Arial, sans-serif">' + esc(bin.label) + "</text>";
     }).join("");
     return '<svg viewBox="0 0 ' + width + " " + height + '" width="100%" role="img">' + y + columns + "</svg>";
