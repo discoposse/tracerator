@@ -1,12 +1,53 @@
 """Whole-trace profile and trace page contract."""
 
+from contextlib import contextmanager, ExitStack
 import json
+import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from app import app
+import trace_sources
 from trace_cards import list_builtin_trace_cards
 from trace_profile import assign_parents, build_profile
+
+
+@contextmanager
+def isolated_external_sources():
+    """Point optional sibling checkouts at empty directories.
+
+    Discovery falls back to a checkout next to the repo. A real RAGPulse,
+    CC Weka, AIPerf toolkit, or SageServe tree there would make those
+    sources available and change reference-only assertions.
+    """
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        ragpulse = root / "RAGPulse"
+        cc_weka = root / "cc-traces-weka-with-subagents-051826"
+        toolkit = root / "aiperf-toolkit"
+        sage = root / "SageServe"
+        for path in (ragpulse, cc_weka, toolkit, sage):
+            path.mkdir()
+        replacements = {
+            "RAGPULSE_DIR": ragpulse,
+            "RAGPULSE_TRACE": ragpulse / "0_trace.jsonl",
+            "CC_WEKA_DIR": cc_weka,
+            "CC_WEKA_TRACE": cc_weka / "traces.jsonl",
+            "AIPERF_TOOLKIT": toolkit,
+            "SAGESERVE_DIR": sage,
+            "SAGESERVE_ENTERPRISE_TRACE": sage / "traces" / "week-dp.csv",
+            "SAGESERVE_CODE_TRACE": sage / "data" / "code_distributions.csv",
+            "SAGESERVE_CONV_TRACE": sage / "data" / "conv_distributions.csv",
+        }
+        with ExitStack() as stack:
+            for name, value in replacements.items():
+                stack.enter_context(patch.object(trace_sources, name, value))
+            list_builtin_trace_cards.cache_clear()
+            try:
+                yield
+            finally:
+                list_builtin_trace_cards.cache_clear()
 
 
 class TraceProfileTests(unittest.TestCase):
@@ -48,6 +89,10 @@ class TraceProfileTests(unittest.TestCase):
         self.assertEqual(synthetic["sessions"]["branches"], 76)
 
     def test_trace_cards_use_the_profile_and_link_to_pages(self):
+        with isolated_external_sources():
+            self._assert_trace_cards_use_the_profile_and_link_to_pages()
+
+    def _assert_trace_cards_use_the_profile_and_link_to_pages(self):
         cards = {card["id"]: card for card in list_builtin_trace_cards()}
         conversation = cards["conversation"]
         self.assertEqual(conversation["stats"]["request_count"], 12031)
