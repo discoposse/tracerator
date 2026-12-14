@@ -334,20 +334,24 @@ def sources_for_api() -> List[Dict[str, Any]]:
     return out
 
 
-def load_source_records(source_id: str, max_records: Optional[int] = None) -> List[Dict[str, Any]]:
+def iter_source_records(source_id: str, max_records: Optional[int] = None) -> Iterable[Dict[str, Any]]:
+    """Yield loader records one at a time, before sort and hash padding.
+
+    Callers that need the public record contract should use ``load_source_records``.
+    """
     source = source_by_id(source_id)
     if not source.available:
         raise ValueError(f"{source.label} is not available: {source.status}")
     if source.mode == "mooncake":
-        records = _load_mooncake(source.path, max_records=max_records)
+        yield from _iter_mooncake(source.path, max_records=max_records)
     elif source.mode == "ragpulse":
-        records = _load_ragpulse(source.path, max_records=max_records)
+        yield from _iter_ragpulse(source.path, max_records=max_records)
     elif source.mode == "cc_weka":
-        records = _load_cc_weka(source.path, max_records=max_records)
+        yield from _iter_cc_weka(source.path, max_records=max_records)
     elif source.mode == "sageserve_request_csv":
-        records = _load_sageserve_request_csv(source.path, source.id, max_records=max_records)
+        yield from _iter_sageserve_request_csv(source.path, source.id, max_records=max_records)
     elif source.mode == "sageserve_distribution_csv":
-        records = _load_sageserve_distribution_csv(source.path, source.id, max_records=max_records)
+        yield from _iter_sageserve_distribution_csv(source.path, source.id, max_records=max_records)
     elif source.mode == "lightinferra_golden":
         raise ValueError(
             f"{source.label} requires model and context parameters; generate it through "
@@ -355,6 +359,10 @@ def load_source_records(source_id: str, max_records: Optional[int] = None) -> Li
         )
     else:
         raise ValueError(f"{source.label} cannot be used as a generated baseline: {source.status}")
+
+
+def load_source_records(source_id: str, max_records: Optional[int] = None) -> List[Dict[str, Any]]:
+    records = list(iter_source_records(source_id, max_records=max_records))
     records.sort(key=lambda r: (r["timestamp"], r["input_length"]))
     return normalize_records(records)
 
@@ -428,12 +436,16 @@ def _distribution_prefix_components(source_id: str, timestamp_ms: int, index: in
     ]
 
 
-def _load_sageserve_request_csv(path: Path, source_id: str, max_records: Optional[int] = None) -> List[Dict[str, Any]]:
-    records: List[Dict[str, Any]] = []
+def _iter_sageserve_request_csv(
+    path: Path,
+    source_id: str,
+    max_records: Optional[int] = None,
+) -> Iterable[Dict[str, Any]]:
+    emitted = 0
     with path.open("r", encoding="utf-8", newline="") as handle:
         reader = csv.DictReader(handle)
         for idx, row in enumerate(reader):
-            if max_records is not None and len(records) >= max_records:
+            if max_records is not None and emitted >= max_records:
                 break
             input_length = _coerce_int(row.get("prompt_size", row.get("input_length")), 0)
             if input_length <= 0:
@@ -442,7 +454,8 @@ def _load_sageserve_request_csv(path: Path, source_id: str, max_records: Optiona
             timestamp = _relative_ms_from_numeric(row.get("arrival_timestamp", 0))
             needed = blocks_for_length(input_length)
             components = _enterprise_prefix_components(row, source_id, idx)
-            records.append({
+            emitted += 1
+            yield {
                 "timestamp": timestamp,
                 "input_length": input_length,
                 "output_length": output_length,
@@ -455,17 +468,24 @@ def _load_sageserve_request_csv(path: Path, source_id: str, max_records: Optiona
                 "model": row.get("model_type"),
                 "workload_type": row.get("workload_type"),
                 "regions": row.get("regions"),
-            })
-    return records
+            }
 
 
-def _load_sageserve_distribution_csv(path: Path, source_id: str, max_records: Optional[int] = None) -> List[Dict[str, Any]]:
-    records: List[Dict[str, Any]] = []
+def _load_sageserve_request_csv(path: Path, source_id: str, max_records: Optional[int] = None) -> List[Dict[str, Any]]:
+    return list(_iter_sageserve_request_csv(path, source_id, max_records=max_records))
+
+
+def _iter_sageserve_distribution_csv(
+    path: Path,
+    source_id: str,
+    max_records: Optional[int] = None,
+) -> Iterable[Dict[str, Any]]:
+    emitted = 0
     first_timestamp: Optional[int] = None
     with path.open("r", encoding="utf-8", newline="") as handle:
         reader = csv.DictReader(handle)
         for idx, row in enumerate(reader):
-            if max_records is not None and len(records) >= max_records:
+            if max_records is not None and emitted >= max_records:
                 break
             input_length = _coerce_int(row.get("ContextTokens", row.get("prompt_size")), 0)
             if input_length <= 0:
@@ -477,7 +497,8 @@ def _load_sageserve_distribution_csv(path: Path, source_id: str, max_records: Op
             timestamp = max(0, absolute_ms - first_timestamp)
             needed = blocks_for_length(input_length)
             components = _distribution_prefix_components(source_id, timestamp, idx)
-            records.append({
+            emitted += 1
+            yield {
                 "timestamp": timestamp,
                 "input_length": input_length,
                 "output_length": output_length,
@@ -488,22 +509,27 @@ def _load_sageserve_distribution_csv(path: Path, source_id: str, max_records: Op
                     record_salt=str(idx),
                 ),
                 "workload_type": "code" if "code" in source_id else "conversation",
-            })
-    return records
+            }
 
 
-def _load_mooncake(path: Path, max_records: Optional[int] = None) -> List[Dict[str, Any]]:
-    records = []
+def _load_sageserve_distribution_csv(path: Path, source_id: str, max_records: Optional[int] = None) -> List[Dict[str, Any]]:
+    return list(_iter_sageserve_distribution_csv(path, source_id, max_records=max_records))
+
+
+def _iter_mooncake(path: Path, max_records: Optional[int] = None) -> Iterable[Dict[str, Any]]:
     for idx, row in enumerate(_iter_jsonl(path)):
         if max_records is not None and idx >= max_records:
             break
-        records.append({
+        yield {
             "timestamp": int(float(row["timestamp"])),
             "input_length": int(row["input_length"]),
             "output_length": max(1, int(row["output_length"])),
             "hash_ids": [int(v) for v in row.get("hash_ids", [])],
-        })
-    return records
+        }
+
+
+def _load_mooncake(path: Path, max_records: Optional[int] = None) -> List[Dict[str, Any]]:
+    return list(_iter_mooncake(path, max_records=max_records))
 
 
 def _flatten_ragpulse_components(hash_ids: Any) -> List[Any]:
@@ -547,8 +573,7 @@ def _component_hashes_to_blocks(components: List[Any], needed_blocks: int, sourc
     return out
 
 
-def _load_ragpulse(path: Path, max_records: Optional[int] = None) -> List[Dict[str, Any]]:
-    records = []
+def _iter_ragpulse(path: Path, max_records: Optional[int] = None) -> Iterable[Dict[str, Any]]:
     for idx, row in enumerate(_iter_jsonl(path)):
         if max_records is not None and idx >= max_records:
             break
@@ -556,7 +581,7 @@ def _load_ragpulse(path: Path, max_records: Optional[int] = None) -> List[Dict[s
         needed = blocks_for_length(input_length)
         session_id = row.get("session_id", "")
         components = _flatten_ragpulse_components(row.get("hash_ids", []))
-        records.append({
+        yield {
             "timestamp": int(round(float(row.get("timestamp", 0)) * 1000)),
             "input_length": input_length,
             "output_length": max(1, int(row.get("output_length", 1))),
@@ -567,8 +592,11 @@ def _load_ragpulse(path: Path, max_records: Optional[int] = None) -> List[Dict[s
                 record_salt=f"{session_id}:{idx}",
             ),
             "session_id": session_id,
-        })
-    return records
+        }
+
+
+def _load_ragpulse(path: Path, max_records: Optional[int] = None) -> List[Dict[str, Any]]:
+    return list(_iter_ragpulse(path, max_records=max_records))
 
 
 def _fold_64_token_hashes(hash_ids: List[Any], trace_id: str, needed_blocks: int) -> List[int]:
@@ -582,39 +610,49 @@ def _fold_64_token_hashes(hash_ids: List[Any], trace_id: str, needed_blocks: int
     return out
 
 
-def _append_cc_request(records: List[Dict[str, Any]], req: Dict[str, Any], trace_id: str, trace_offset_ms: int) -> None:
+def _cc_request_record(req: Dict[str, Any], trace_id: str, trace_offset_ms: int) -> Optional[Dict[str, Any]]:
     input_length = int(req.get("in", req.get("input_length", 0)))
     if input_length <= 0:
-        return
+        return None
     needed = blocks_for_length(input_length)
-    records.append({
+    return {
         "timestamp": trace_offset_ms + int(round(float(req.get("t", 0)) * 1000)),
         "input_length": input_length,
         "output_length": max(1, int(req.get("out", req.get("output_length", 1)))),
         "hash_ids": _fold_64_token_hashes(list(req.get("hash_ids", [])), trace_id, needed),
         "model": req.get("model"),
         "trace_id": trace_id,
-    })
+    }
 
 
-def _load_cc_weka(path: Path, max_records: Optional[int] = None) -> List[Dict[str, Any]]:
-    records: List[Dict[str, Any]] = []
+def _iter_cc_weka(path: Path, max_records: Optional[int] = None) -> Iterable[Dict[str, Any]]:
+    emitted = 0
+    max_timestamp = 0
     trace_offset_ms = 0
+    saw_any = False
     for trace_index, trace in enumerate(_iter_jsonl(path)):
         trace_id = str(trace.get("id", trace_index))
         for entry in trace.get("requests", []):
-            if max_records is not None and len(records) >= max_records:
-                return records
-            if entry.get("type") == "subagent":
-                for inner in entry.get("requests", []):
-                    if max_records is not None and len(records) >= max_records:
-                        return records
-                    _append_cc_request(records, inner, trace_id, trace_offset_ms)
-            else:
-                _append_cc_request(records, entry, trace_id, trace_offset_ms)
-        if records:
-            trace_offset_ms = max(r["timestamp"] for r in records) + 10_000
-    return records
+            if max_records is not None and emitted >= max_records:
+                return
+            rows = entry.get("requests", []) if entry.get("type") == "subagent" else (entry,)
+            for req in rows:
+                if max_records is not None and emitted >= max_records:
+                    return
+                record = _cc_request_record(req, trace_id, trace_offset_ms)
+                if record is None:
+                    continue
+                emitted += 1
+                saw_any = True
+                if record["timestamp"] > max_timestamp:
+                    max_timestamp = record["timestamp"]
+                yield record
+        if saw_any:
+            trace_offset_ms = max_timestamp + 10_000
+
+
+def _load_cc_weka(path: Path, max_records: Optional[int] = None) -> List[Dict[str, Any]]:
+    return list(_iter_cc_weka(path, max_records=max_records))
 
 
 def normalize_records(records: List[Dict[str, Any]]) -> List[Dict[str, Any]]:

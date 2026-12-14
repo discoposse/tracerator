@@ -110,7 +110,7 @@ python scripts/clear-runs.py --expire
 python scripts/clear-runs.py --older-than-seconds 2592000
 ```
 
-A clear removes run rows, files under `TRACERATOR_RUNS_ROOT`, and directories under `TRACERATOR_AIPERF_ARTIFACT_ROOT`. It leaves bundled traces and the Hugging Face cache in place.
+A clear removes run rows, files under `TRACERATOR_RUNS_ROOT`, and directories under `TRACERATOR_AIPERF_ARTIFACT_ROOT`. It leaves bundled traces, the Hugging Face cache, and the trace-card cache in place. That cache is built from trace sources, not from saved runs, and the next `GET /trace-cards` still reads it.
 
 ## Extra baselines on the host
 

@@ -90,6 +90,9 @@ class ClearRunsTests(unittest.TestCase):
 
     def test_clear_with_token_removes_runs_and_derived_artifacts(self):
         run = self._seed()
+        cache = Path(self._tmpdir.name) / "cache" / "builtin-trace-cards.json"
+        cache.parent.mkdir()
+        cache.write_text('{"version":1,"cards":[]}', encoding="utf-8")
         os.environ["TRACERATOR_ADMIN_TOKEN"] = "correct-token"
         response = self.client.post(
             "/admin/clear",
@@ -107,6 +110,7 @@ class ClearRunsTests(unittest.TestCase):
         self.assertEqual(storage.list_runs(query="Pile", db_path=self.db), [])
         self.assertTrue(self.db.is_file())
         self.assertTrue(self.keep.is_file())
+        self.assertEqual(cache.read_text(encoding="utf-8"), '{"version":1,"cards":[]}')
 
         listed = self.client.get("/runs")
         self.assertEqual(listed.status_code, 200)

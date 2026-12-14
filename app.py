@@ -25,7 +25,7 @@ from trace_sources import (  # noqa: E402
     source_by_id,
     sources_for_api,
 )
-from trace_cards import build_run_trace_card, list_builtin_trace_cards  # noqa: E402
+from trace_cards import build_run_trace_card, list_builtin_trace_cards, trace_cards_etag  # noqa: E402
 from aiperf_results import normalize_aiperf_run  # noqa: E402
 from aiperf_runner import aiperf_status, validate_generated_trace  # noqa: E402
 from aiperf_datasets import (  # noqa: E402
@@ -1546,7 +1546,11 @@ def lightinferra_golden_options_route():
 
 @app.route('/trace-cards', methods=['GET'])
 def trace_cards_route():
-    return jsonify({"cards": list_builtin_trace_cards()})
+    cards = list_builtin_trace_cards()
+    response = jsonify({"cards": cards})
+    response.set_etag(trace_cards_etag())
+    response.headers["Cache-Control"] = "public, max-age=300"
+    return response.make_conditional(request)
 
 
 @app.route('/runs/<run_id>/trace-card', methods=['GET'])

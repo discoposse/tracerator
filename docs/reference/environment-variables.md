@@ -13,6 +13,7 @@ Compose reads a repo-root `.env` file. Copy `.env.example`. Do not commit `.env`
 | `OMLX_API_KEY`, `VLLM_API_KEY`, `SGLANG_API_KEY`, `LLM_API_KEY` | Per-backend keys |
 | `OPENAI_API_KEY` | Cloud OpenAI key for other tools. Not forwarded to local MLX/vLLM |
 | `TRACERATOR_DB` | SQLite path. Default `artifacts/tracerator.db` |
+| `TRACERATOR_TRACE_CARD_CACHE` | Disk cache for `GET /trace-cards`. Default `artifacts/cache/builtin-trace-cards.json` |
 | `TRACERATOR_RUNS_ROOT` | Run artifact directory. Default `artifacts/runs` |
 | `TRACERATOR_AIPERF_ARTIFACT_ROOT` | Derived AIPerf work directories. Default `/app/artifacts/ui-aiperf-runs` inside the image |
 | `TRACERATOR_ADMIN_TOKEN` | Bearer token for `POST /admin/clear`. Unset disables that route |

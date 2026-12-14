@@ -573,9 +573,10 @@ def clear_stored_runs(
 ) -> Dict[str, Any]:
     """Delete every stored run, its files, and derived AIPerf artifact directories.
 
-    The SQLite file is kept so the process can continue serving. Anonymous
-    callers never reach this function; the web route checks an admin token
-    first, and the host CLI is the shell-access path.
+    The SQLite file is kept so the process can continue serving. The on-disk
+    trace-card cache is also kept: it is built from trace sources, not from
+    saved runs. Anonymous callers never reach this function; the web route
+    checks an admin token first, and the host CLI is the shell-access path.
     """
     root = Path(runs_root) if runs_root is not None else default_runs_root()
     derived = Path(aiperf_root) if aiperf_root is not None else default_aiperf_artifact_root()
