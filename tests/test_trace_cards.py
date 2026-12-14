@@ -68,7 +68,7 @@ class TraceCardContractTests(unittest.TestCase):
         self.assertIn("AGENTIC", card["traits"])
         self.assertEqual(card["links"]["original"], "https://example.test/original")
 
-    @mock.patch("trace_cards.load_source_records", return_value=_records())
+    @mock.patch("trace_cards.iter_source_records", return_value=_records())
     def test_source_card_keeps_original_provenance(self, _load):
         source = TraceSource(
             id="example",

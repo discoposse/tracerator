@@ -4,6 +4,9 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased] - 2026-12
 
+### Added
+- `GET /trace-cards` streams trace sources, caches the card list under `artifacts/cache/`, and sends `ETag` and `Cache-Control` headers. The cache is rebuilt when the trace files change.
+
 ### Changed
 - Every page renders inside one Carbon UI Shell header (`site/templates/base.html`) with shared tokens in `site/css/tokens.css`.
 - Buttons, forms, page titles, and empty, loading, and error states use that shell. Corners are square. The blue accent is the only accent.
