@@ -1,0 +1,21 @@
+# Host-specific overlay. Copy this file outside the deploy directory, for example
+# /opt/tracerator-host/docker-compose.overlay.yml, and set DEPLOY_COMPOSE_OVERLAY
+# to that copy. scripts/deploy-prod.sh also picks it up automatically when it is
+# the only docker-compose*.yml file in /opt/tracerator-host.
+#
+# This example attaches the app to an external proxy network and does not
+# publish port 8008 on the host. The proxy reaches the container named
+# tracerator on port 8008. Create the network once on the host:
+#
+#   docker network create proxy
+
+services:
+  app:
+    ports: !override []
+    networks:
+      - proxy
+
+networks:
+  proxy:
+    external: true
+    name: proxy

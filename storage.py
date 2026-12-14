@@ -438,3 +438,274 @@ def load_json_artifact(
     if not path.exists():
         return None
     return json.loads(path.read_text(encoding="utf-8"))
+
+
+# Top-level directories that must never be emptied by an operator clear.
+_UNSAFE_CLEAR_ROOTS = frozenset(
+    {
+        Path("/"),
+        Path("/app"),
+        Path("/etc"),
+        Path("/home"),
+        Path("/opt"),
+        Path("/root"),
+        Path("/tmp"),
+        Path("/usr"),
+        Path("/var"),
+    }
+)
+
+
+def run_retention_seconds() -> int:
+    """How long to keep a run.
+
+    ``TRACERATOR_RUN_RETENTION_SECONDS`` unset, blank, or ``0`` disables expiry.
+    """
+    raw = (os.environ.get("TRACERATOR_RUN_RETENTION_SECONDS") or "").strip()
+    if not raw:
+        return 0
+    try:
+        value = int(raw)
+    except ValueError:
+        return 0
+    return value if value > 0 else 0
+
+
+def default_aiperf_artifact_root() -> Optional[Path]:
+    """Directory of derived AIPerf work dirs, when one is configured or present."""
+    env = (os.environ.get("TRACERATOR_AIPERF_ARTIFACT_ROOT") or "").strip()
+    if env:
+        return Path(env).expanduser()
+    candidates = (
+        Path("/app/artifacts/ui-aiperf-runs"),
+        repo_root() / "artifacts" / "ui-aiperf-runs",
+    )
+    for candidate in candidates:
+        if candidate.exists():
+            return candidate
+    return None
+
+
+def _is_within(child: Path, parent: Path) -> bool:
+    try:
+        child.resolve().relative_to(parent.resolve())
+    except (ValueError, OSError):
+        return False
+    return True
+
+
+def _resolve_dir(path: Path) -> Path:
+    return path.expanduser().resolve()
+
+
+def _assert_safe_clear_dir(path: Path) -> Path:
+    resolved = _resolve_dir(path)
+    if resolved in _UNSAFE_CLEAR_ROOTS or resolved.parent == Path("/"):
+        raise ValueError(f"refusing to clear {resolved}")
+    if resolved.exists() and (not resolved.is_dir() or path.is_symlink() and resolved.is_file()):
+        raise ValueError(f"refusing to clear {resolved}: not a directory")
+    return resolved
+
+
+def _assert_db_outside(directory: Path, db_path: Optional[Path]) -> None:
+    database = _resolve_dir(Path(db_path) if db_path else default_db_path())
+    if directory == database or _is_within(database, directory):
+        raise ValueError(
+            f"refusing to clear {directory} because the database {database} is inside it"
+        )
+
+
+def _list_children(path: Optional[Path], *, db_path: Optional[Path]) -> List[Path]:
+    if path is None:
+        return []
+    resolved = _assert_safe_clear_dir(path)
+    _assert_db_outside(resolved, db_path)
+    if not resolved.exists():
+        return []
+    if not resolved.is_dir():
+        raise ValueError(f"refusing to clear {resolved}: not a directory")
+    return list(resolved.iterdir())
+
+
+def _safe_run_id(run_id: str) -> bool:
+    if not run_id or run_id in {".", ".."}:
+        return False
+    return all(char.isalnum() or char in "-_" for char in run_id)
+
+
+def _remove_child(child: Path) -> None:
+    if child.is_symlink() or not child.is_dir():
+        child.unlink(missing_ok=True)
+        return
+    shutil.rmtree(child)
+
+
+def _empty_children(children: List[Path]) -> int:
+    for child in children:
+        _remove_child(child)
+    return len(children)
+
+
+def _wipe_run_rows(conn: sqlite3.Connection) -> int:
+    count = int(conn.execute("SELECT COUNT(*) AS n FROM runs").fetchone()["n"])
+    conn.execute("DELETE FROM runs")
+    conn.execute("DELETE FROM runs_fts")
+    conn.commit()
+    try:
+        conn.execute("PRAGMA wal_checkpoint(TRUNCATE)")
+        isolation = conn.isolation_level
+        conn.isolation_level = None
+        try:
+            conn.execute("VACUUM")
+        finally:
+            conn.isolation_level = isolation
+    except sqlite3.OperationalError:
+        pass
+    return count
+
+
+def clear_stored_runs(
+    *,
+    db_path: Optional[Path] = None,
+    runs_root: Optional[Path] = None,
+    aiperf_root: Optional[Path] = None,
+    dry_run: bool = False,
+) -> Dict[str, Any]:
+    """Delete every stored run, its files, and derived AIPerf artifact directories.
+
+    The SQLite file is kept so the process can continue serving. The on-disk
+    trace-card cache is also kept: it is built from trace sources, not from
+    saved runs. Anonymous callers never reach this function; the web route
+    checks an admin token first, and the host CLI is the shell-access path.
+    """
+    root = Path(runs_root) if runs_root is not None else default_runs_root()
+    derived = Path(aiperf_root) if aiperf_root is not None else default_aiperf_artifact_root()
+    derived_path = _resolve_dir(derived) if derived is not None else None
+    runs_path = _resolve_dir(root)
+    if derived_path is not None and derived_path == runs_path:
+        derived = None
+        derived_path = None
+
+    run_children = _list_children(root, db_path=db_path)
+    if derived is not None and derived_path is not None and _is_within(derived_path, runs_path):
+        derived_children = _list_children(derived, db_path=db_path)
+        wipe_derived = False
+    else:
+        derived_children = _list_children(derived, db_path=db_path)
+        wipe_derived = derived is not None
+
+    result = {
+        "runs_deleted": 0,
+        "run_dirs_removed": len(run_children),
+        "derived_dirs_removed": len(derived_children),
+        "dry_run": dry_run,
+    }
+    if dry_run:
+        init_db(db_path)
+        with _DbConn(db_path) as conn:
+            result["runs_deleted"] = int(
+                conn.execute("SELECT COUNT(*) AS n FROM runs").fetchone()["n"]
+            )
+        return result
+
+    _empty_children(run_children)
+    if wipe_derived:
+        _empty_children(derived_children)
+    elif derived_path is not None and _is_within(derived_path, runs_path):
+        # Already removed with the runs tree.
+        pass
+
+    init_db(db_path)
+    with _DbConn(db_path) as conn:
+        result["runs_deleted"] = _wipe_run_rows(conn)
+    return result
+
+
+def expire_old_runs(
+    *,
+    db_path: Optional[Path] = None,
+    runs_root: Optional[Path] = None,
+    aiperf_root: Optional[Path] = None,
+    retention_seconds: Optional[int] = None,
+    now_ms: Optional[int] = None,
+    dry_run: bool = False,
+) -> Dict[str, Any]:
+    """Delete runs older than the retention window.
+
+    Age is ``created_at``. Derived AIPerf directories are removed by mtime.
+    A non-positive retention value deletes nothing.
+    """
+    ttl = run_retention_seconds() if retention_seconds is None else int(retention_seconds)
+    empty = {
+        "runs_deleted": 0,
+        "run_dirs_removed": 0,
+        "derived_dirs_removed": 0,
+        "retention_seconds": max(0, ttl),
+        "dry_run": dry_run,
+    }
+    if ttl <= 0:
+        empty["retention_seconds"] = 0
+        return empty
+
+    root = Path(runs_root) if runs_root is not None else default_runs_root()
+    derived = Path(aiperf_root) if aiperf_root is not None else default_aiperf_artifact_root()
+    if root.exists():
+        _assert_safe_clear_dir(root)
+        _assert_db_outside(_resolve_dir(root), db_path)
+    derived_path = None
+    if derived is not None and derived.exists():
+        derived_path = _assert_safe_clear_dir(derived)
+        _assert_db_outside(derived_path, db_path)
+
+    now = _now_ms() if now_ms is None else int(now_ms)
+    cutoff = now - ttl * 1000
+    init_db(db_path)
+    with _DbConn(db_path) as conn:
+        rows = conn.execute(
+            "SELECT id FROM runs WHERE created_at < ?",
+            (cutoff,),
+        ).fetchall()
+    raw_ids = [str(row["id"]) for row in rows]
+    ids = [run_id for run_id in raw_ids if _safe_run_id(run_id)]
+
+    derived_children: List[Path] = []
+    if derived_path is not None and derived_path.exists():
+        cutoff_s = cutoff / 1000.0
+        for child in derived_path.iterdir():
+            try:
+                mtime = child.lstat().st_mtime
+            except OSError:
+                continue
+            if mtime < cutoff_s:
+                derived_children.append(child)
+
+    root_path = _resolve_dir(root)
+    run_dirs = []
+    for run_id in ids:
+        disk = root_path / run_id
+        if disk.exists() or disk.is_symlink():
+            run_dirs.append(disk)
+
+    result = {
+        "runs_deleted": len(raw_ids),
+        "run_dirs_removed": len(run_dirs),
+        "derived_dirs_removed": len(derived_children),
+        "retention_seconds": ttl,
+        "dry_run": dry_run,
+    }
+    if dry_run:
+        return result
+
+    for disk in run_dirs:
+        _remove_child(disk)
+    for child in derived_children:
+        _remove_child(child)
+    if raw_ids:
+        with _DbConn(db_path) as conn:
+            conn.executemany("DELETE FROM runs WHERE id = ?", [(run_id,) for run_id in raw_ids])
+            conn.executemany(
+                "DELETE FROM runs_fts WHERE id = ?",
+                [(run_id,) for run_id in raw_ids],
+            )
+            conn.commit()
+    return result

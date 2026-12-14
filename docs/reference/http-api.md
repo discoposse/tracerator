@@ -6,8 +6,9 @@ Flask app in `app.py`. UI origin is http://localhost:8008.
 
 | Method | Path | Purpose |
 |--------|------|---------|
-| GET, POST | `/runs` | List or create |
+| GET, POST | `/runs` | List or create. Listing stays open without a login |
 | GET, PATCH, DELETE | `/runs/<id>` | Read, rename, or delete |
+| POST | `/admin/clear` | Delete every stored run and derived artifact. Requires `Authorization: Bearer` matching `TRACERATOR_ADMIN_TOKEN`. Disabled when that variable is unset |
 | POST | `/runs/<id>/generate` | Generate and persist a trace |
 | POST | `/runs/<id>/validate` | AIPerf analyze or replay |
 | POST | `/runs/<id>/upload` | Attach a results file or `artifact_dir` JSON |
