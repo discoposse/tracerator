@@ -67,6 +67,10 @@ AIPerf replay may need a token. Copy `.env.example` to `.env` and set `HF_TOKEN`
 
 Do not commit `.env`.
 
+## Operations
+
+`/runs` stays open without a login. An operator wipes stored runs with `POST /admin/clear` (`TRACERATOR_ADMIN_TOKEN`, disabled when unset) or `python scripts/clear-runs.py` on the host. `scripts/deploy-prod.sh` can pass a host compose overlay and keeps `.env` and run data unless you pass `--clear-data`. See [How to self-host](docs/how-to/self-host.md).
+
 ## License
 
 Apache License 2.0. Bundled Mooncake-derived traces are Apache-2.0 as well.

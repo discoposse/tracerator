@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Simple Tracerator backend: serves the static UI and generates real trace zips."""
 
+import hmac
 import json
+import os
 import random
 import re
 import sys
@@ -77,6 +79,8 @@ app.config["TEMPLATES_AUTO_RELOAD"] = True
 def render_page(template_name, active):
     """Render a page inside the shared shell. `active` marks the current menu item."""
     return render_template(template_name, active=active)
+
+
 storage.init_db()
 
 # Simple base stats for simulation (from real patterns, but small for demo)
@@ -1134,6 +1138,10 @@ def _build_run_zip(run_id):
 
 @app.route('/runs', methods=['GET'])
 def list_runs_route():
+    try:
+        storage.expire_old_runs()
+    except ValueError as exc:
+        app.logger.warning("run retention skipped: %s", exc)
     return jsonify({
         "runs": storage.list_runs(
             limit=parse_int(request.args.get("limit"), 100),
@@ -1142,6 +1150,40 @@ def list_runs_route():
             query=request.args.get("q"),
         )
     })
+
+
+def _admin_token() -> str:
+    return (os.environ.get("TRACERATOR_ADMIN_TOKEN") or "").strip()
+
+
+def _presented_admin_token() -> str:
+    header = request.headers.get("Authorization", "")
+    if header[:7].lower() == "bearer ":
+        return header[7:].strip()
+    return (request.headers.get("X-Tracerator-Admin-Token") or "").strip()
+
+
+@app.route('/admin/clear', methods=['POST'])
+def admin_clear_route():
+    """Wipe stored runs and derived artifacts.
+
+    Disabled when ``TRACERATOR_ADMIN_TOKEN`` is unset. Listing ``/runs`` stays
+    open; this route is the only web-facing wipe.
+    """
+    expected = _admin_token()
+    if not expected:
+        return jsonify({"error": "admin clear is disabled"}), 403
+    presented = _presented_admin_token()
+    if not presented or not hmac.compare_digest(
+        presented.encode("utf-8"),
+        expected.encode("utf-8"),
+    ):
+        return jsonify({"error": "unauthorized"}), 401
+    try:
+        result = storage.clear_stored_runs()
+    except ValueError as exc:
+        return jsonify({"error": str(exc)}), 400
+    return jsonify({"ok": True, **result})
 
 
 @app.route('/runs', methods=['POST'])

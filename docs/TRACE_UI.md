@@ -4,7 +4,9 @@ Browser pages and the HTTP surface. Procedures live in [How to run the UI](how-t
 
 Default origin: http://localhost:8008
 
-Runs persist in SQLite (`artifacts/tracerator.db`, override `TRACERATOR_DB`). Trace files live under `artifacts/runs/{id}/` (`TRACERATOR_RUNS_ROOT`).
+Runs persist in SQLite (`artifacts/tracerator.db`, override `TRACERATOR_DB`). Trace files live under `artifacts/runs/{id}/` (`TRACERATOR_RUNS_ROOT`). Derived AIPerf work directories live under `TRACERATOR_AIPERF_ARTIFACT_ROOT`.
+
+`/runs` stays readable without a login. An operator wipes stored runs with `POST /admin/clear` or `scripts/clear-runs.py`. See [How to self-host](how-to/self-host.md). `TRACERATOR_RUN_RETENTION_SECONDS` can drop old runs when the list is loaded. Unset, nothing expires.
 
 Every page is a Jinja template in `site/templates/` rendered inside `base.html`. That file is the only top menu: a Carbon UI Shell header. Colors and type come from `site/css/tokens.css`. See [UI guidelines](ui-guidelines.md).
 

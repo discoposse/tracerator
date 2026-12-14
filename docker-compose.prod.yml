@@ -12,10 +12,16 @@ services:
       TRACERATOR_SAGESERVE_DIR: /external/SageServe
       HF_TOKEN: ${HF_TOKEN:-}
       HUGGING_FACE_HUB_TOKEN: ${HUGGING_FACE_HUB_TOKEN:-${HF_TOKEN:-}}
+      # Empty disables POST /admin/clear. Set a long random value in the host .env.
+      TRACERATOR_ADMIN_TOKEN: ${TRACERATOR_ADMIN_TOKEN:-}
+      # Empty or 0 keeps runs until an operator clears them.
+      TRACERATOR_RUN_RETENTION_SECONDS: ${TRACERATOR_RUN_RETENTION_SECONDS:-}
     env_file:
       - path: .env
         required: false
     volumes:
+      # SQLite, run files, and derived AIPerf artifacts. Survives image recreate.
+      - tracerator-data:/app/artifacts
       - ${TRACERATOR_CC_WEKA_DIR:-./external/cc-traces-weka-with-subagents-051826}:/external/cc-traces-weka-with-subagents-051826:ro
       - ${TRACERATOR_RAGPULSE_DIR:-./external/RAGPulse}:/external/RAGPulse:ro
       - ${TRACERATOR_AIPERF_TOOLKIT_DIR:-./external/aiperf-toolkit}:/external/aiperf-toolkit:ro
@@ -32,3 +38,6 @@ services:
       timeout: 10s
       retries: 3
       start_period: 20s
+
+volumes:
+  tracerator-data:

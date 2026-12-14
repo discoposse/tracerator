@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased] - 2026-12
 
+### Added
+- Operators can wipe stored runs and derived AIPerf artifacts with `POST /admin/clear` or `scripts/clear-runs.py`. The web route requires `TRACERATOR_ADMIN_TOKEN` and is disabled when that variable is unset. `/runs` stays readable without a login.
+- Optional `TRACERATOR_RUN_RETENTION_SECONDS`. Unset or `0` keeps runs until an operator clears them.
+- `scripts/deploy-prod.sh` passes a host compose overlay (`DEPLOY_COMPOSE_OVERLAY`, or the only `docker-compose*.yml` under `/opt/tracerator-host`) and keeps `.env`, run data, and named volumes unless `--clear-data` is set.
+- Production Compose stores runs in the `tracerator-data` volume.
+
 ### Changed
 - Every page renders inside one Carbon UI Shell header (`site/templates/base.html`) with shared tokens in `site/css/tokens.css`.
 - Buttons, forms, page titles, and empty, loading, and error states use that shell. Corners are square. The blue accent is the only accent.
