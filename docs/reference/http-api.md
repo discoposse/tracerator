@@ -24,7 +24,7 @@ Flask app in `app.py`. UI origin is http://localhost:8008.
 | GET | `/traces` | Trace card grid. `/profiles` redirects here |
 | GET | `/traces/<id>` | Trace profile page |
 | GET | `/traces/<id>/trace.jsonl` | Bundled JSONL download, when one exists |
-| GET | `/trace-cards` | Built-in cards |
+| GET | `/trace-cards` | Built-in cards. First build streams each trace and writes `artifacts/cache/builtin-trace-cards.json`. Later requests read that file. `ETag` and `Cache-Control: public, max-age=300`. The cache is rebuilt when a trace file, saved profile, or builder source changes |
 
 Legacy `/generate`, `/manifest`, and `/aiperf/*` routes remain for scripts.
 

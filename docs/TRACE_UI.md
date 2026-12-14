@@ -6,6 +6,8 @@ Default origin: http://localhost:8008
 
 Runs persist in SQLite (`artifacts/tracerator.db`, override `TRACERATOR_DB`). Trace files live under `artifacts/runs/{id}/` (`TRACERATOR_RUNS_ROOT`).
 
+`/traces` loads cards from `GET /trace-cards`. That response is cached on disk and reused until a trace file or saved profile changes. The cold build streams each source instead of keeping the whole dataset in memory.
+
 Every page is a Jinja template in `site/templates/` rendered inside `base.html`. That file is the only top menu: a Carbon UI Shell header. Colors and type come from `site/css/tokens.css`. See [UI guidelines](ui-guidelines.md).
 
 ## Pages
